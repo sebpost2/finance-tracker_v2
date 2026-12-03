@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { verifySession } from "@/lib/dal"
 import { prisma } from "@/lib/prisma"
-import { formatCurrency } from "@/lib/utils"
+import { formatCurrency, parseYearParam } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Yearly Overview | Finance Tracker" }
 
@@ -16,10 +16,11 @@ interface PageProps {
 export default async function YearlyPage({ searchParams }: PageProps) {
   const { userId } = await verifySession()
   const { year: yearParam } = await searchParams
-  const year = yearParam ? parseInt(yearParam) : new Date().getFullYear()
+  const year = parseYearParam(yearParam)
 
-  const start = new Date(year, 0, 1)
-  const end = new Date(year, 11, 31, 23, 59, 59)
+  // Transaction dates are stored as midnight UTC, so the year and its months are read in UTC.
+  const start = new Date(Date.UTC(year, 0, 1))
+  const end = new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999))
 
   const transactions = await prisma.transaction.findMany({
     where: { userId, date: { gte: start, lte: end } },
@@ -27,7 +28,7 @@ export default async function YearlyPage({ searchParams }: PageProps) {
   })
 
   const monthly = MONTHS.map((label, i) => {
-    const txns = transactions.filter((t) => new Date(t.date).getMonth() === i)
+    const txns = transactions.filter((t) => new Date(t.date).getUTCMonth() === i)
     const income = txns.filter((t) => t.type === "INCOME").reduce((s, t) => s + t.amount, 0)
     const expenses = txns.filter((t) => t.type === "EXPENSE").reduce((s, t) => s + t.amount, 0)
     const balance = income - expenses
@@ -41,7 +42,7 @@ export default async function YearlyPage({ searchParams }: PageProps) {
   )
   const totalBalance = totals.income - totals.expenses
   const totalSavingsRate = totals.income > 0 ? Math.round((totalBalance / totals.income) * 100) : null
-  const currentYear = new Date().getFullYear()
+  const currentYear = new Date().getUTCFullYear()
 
   return (
     <div className="space-y-6 max-w-4xl">

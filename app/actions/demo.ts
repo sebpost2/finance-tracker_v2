@@ -39,7 +39,7 @@ async function seedDemoData(userId: string) {
   const now = new Date()
   const txns: Txn[] = []
   const d = (monthOffset: number, day: number) =>
-    new Date(now.getFullYear(), now.getMonth() + monthOffset, Math.min(day, 28))
+    new Date(Date.UTC(now.getFullYear(), now.getMonth() + monthOffset, Math.min(day, 28)))
 
   // ── Month -5: quiet month, just salary, minimal expenses ─────────────────
   txns.push(
@@ -138,7 +138,7 @@ async function seedDemoData(userId: string) {
   // ── Month 0 (current): progressive — only adds txns up to today ───────────
   const today = now.getDate()
   const d0 = (day: number) =>
-    new Date(now.getFullYear(), now.getMonth(), Math.min(day, today))
+    new Date(Date.UTC(now.getFullYear(), now.getMonth(), Math.min(day, today)))
 
   txns.push(
     { amount: 4500,  description: "Monthly salary",        type: "INCOME",  categoryId: c["Salary"],        userId, date: d0(1)  },

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma"
 import BalanceCards from "@/components/BalanceCards"
 import ExpenseChart from "@/components/ExpenseChart"
 import TrendChart from "@/components/TrendChart"
-import { getTrendData, type TrendPeriod } from "@/lib/trendData"
+import { getTrendData, parseTrendPeriod } from "@/lib/trendData"
 import IncomeSources from "@/components/IncomeSources"
 import TransactionList from "@/components/TransactionList"
 import MonthFilter from "@/components/MonthFilter"
@@ -26,13 +26,13 @@ interface PageProps {
 export default async function DashboardPage({ searchParams }: PageProps) {
   const { userId } = await verifySession()
   const t = await getDict()
-  const { month, trend = "6m" } = await searchParams
-  const trendPeriod = (["1d","1w","1m","6m","1y","all"].includes(trend) ? trend : "6m") as TrendPeriod
+  const { month, trend } = await searchParams
+  const trendPeriod = parseTrendPeriod(trend)
   const { start, end } = getMonthRange(month)
 
   // Previous month range
-  const prevEnd = new Date(start.getFullYear(), start.getMonth(), 0, 23, 59, 59)
-  const prevStart = new Date(prevEnd.getFullYear(), prevEnd.getMonth(), 1)
+  const prevEnd = new Date(start.getTime() - 1)
+  const prevStart = new Date(Date.UTC(prevEnd.getUTCFullYear(), prevEnd.getUTCMonth(), 1))
 
   const [
     transactions,

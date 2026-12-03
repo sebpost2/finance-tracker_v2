@@ -21,7 +21,7 @@ test.describe("Authentication", () => {
     await page.goto("/login")
     await page.getByRole("button", { name: /Try demo/i }).click()
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 })
-    await expect(page.getByText("Dashboard")).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
   })
 
   test("unauthenticated users are redirected to login", async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe("Authentication", () => {
 
   test("register page renders correctly", async ({ page }) => {
     await page.goto("/register")
-    await expect(page.getByText("Create account")).toBeVisible()
-    await expect(page.getByPlaceholder("John Doe")).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible()
+    await expect(page.getByPlaceholder("Jane Doe")).toBeVisible()
   })
 })

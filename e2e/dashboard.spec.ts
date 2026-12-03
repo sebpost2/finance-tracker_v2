@@ -8,19 +8,20 @@ test.describe("Dashboard (demo account)", () => {
   })
 
   test("shows balance cards", async ({ page }) => {
-    await expect(page.getByText("Total Balance")).toBeVisible()
-    await expect(page.getByText("Income")).toBeVisible()
-    await expect(page.getByText("Expenses")).toBeVisible()
+    await expect(page.getByText("Net Savings")).toBeVisible()
+    await expect(page.getByText("Monthly Balance")).toBeVisible()
+    await expect(page.getByText("Income", { exact: true }).first()).toBeVisible()
+    await expect(page.getByText("Expenses", { exact: true }).first()).toBeVisible()
   })
 
-  test("shows 6-month trend chart", async ({ page }) => {
-    await expect(page.getByText("6-Month Trend")).toBeVisible()
+  test("shows income vs expenses trend chart", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Income vs Expenses" })).toBeVisible()
   })
 
   test("can navigate to transactions", async ({ page }) => {
     await page.getByRole("link", { name: "Transactions" }).first().click()
     await expect(page).toHaveURL(/\/dashboard\/transactions/)
-    await expect(page.getByText("Transactions")).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Transactions", level: 1 })).toBeVisible()
   })
 
   test("can navigate to categories", async ({ page }) => {
@@ -30,7 +31,7 @@ test.describe("Dashboard (demo account)", () => {
 
   test("transactions page has search input", async ({ page }) => {
     await page.goto("/dashboard/transactions")
-    await expect(page.getByPlaceholder("Search transactions…")).toBeVisible()
+    await expect(page.getByPlaceholder("Search transactions...")).toBeVisible()
   })
 
   test("can log out", async ({ page }) => {

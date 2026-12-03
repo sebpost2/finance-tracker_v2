@@ -39,7 +39,11 @@ export default function TransactionForm({ categories, transaction, onClose }: Pr
     return `${year}-${month}-${day}`
   }
 
-  const defaultDate = toLocalDateInput(transaction ? new Date(transaction.date) : new Date())
+  // Stored dates are midnight UTC of the chosen day, so read them back in UTC.
+  // Reading them in local time moved the date back a day on every edit west of UTC.
+  const defaultDate = transaction
+    ? new Date(transaction.date).toISOString().slice(0, 10)
+    : toLocalDateInput(new Date())
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
